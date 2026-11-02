@@ -1,5 +1,80 @@
 @import 'tailwindcss';
 
+.quiet-pond {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 500ms ease;
+  contain: strict;
+}
+
+.quiet-pond[data-running='true'][data-ready='true'] { opacity: 1; }
+.quiet-pond[data-text-mode='Submerged'] { transition: none; }
+.pond-floor-ink, .pond-floor-ink * { color: transparent !important; }
+.pond-floor-ink::selection, .pond-floor-ink *::selection { color: HighlightText !important; background: Highlight; }
+.pond-water { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pond-water[hidden] { display: none; }
+.pond-panel {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 60;
+  max-width: calc(100vw - 32px);
+}
+.pond-panel .lil-gui {
+  --background-color: #fbfcf9;
+  --text-color: #4e574e;
+  --title-background-color: #f5f7f2;
+  --title-text-color: #4e574e;
+  --widget-color: #e9ede5;
+  --hover-color: #e2e8dd;
+  --focus-color: #dce4d6;
+  --number-color: #55725a;
+  --string-color: #55725a;
+  --font-family: var(--font-retail);
+  --font-size: 11px;
+  --input-font-size: 11px;
+  --widget-height: 23px;
+}
+.pond-panel .lil-gui.lil-root {
+  border: 1px solid #e0e5dc;
+  max-width: 100%;
+}
+.pond-panel .lil-gui.lil-root > .lil-children { max-height: min(65dvh, 580px); overflow-y: auto; }
+.pond-panel .lil-gui button.lil-title { min-height: 32px; }
+.pond-toggle {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: max(20px, env(safe-area-inset-left));
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid #e7e9e5;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 94%);
+  color: #626960;
+  font-family: var(--font-retail);
+  font-size: 10px;
+  letter-spacing: 0.025em;
+  cursor: pointer;
+}
+.pond-toggle:hover { color: #252b25; border-color: #bbc1b9; }
+.pond-toggle:disabled { cursor: default; opacity: 0.65; }
+@media (max-width: 640px) {
+  .pond-toggle { left: 12px; bottom: max(12px, env(safe-area-inset-bottom)); min-height: 44px; }
+  .pond-panel { right: 12px; bottom: max(64px, calc(env(safe-area-inset-bottom) + 56px)); }
+  .pond-panel .lil-gui button.lil-title { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quiet-pond { display: none; transition: none; }
+}
+
 @theme {
   --font-retail: 'RetailVariable', sans-serif;
   --font-swear-display: 'SwearDisplay', serif;
