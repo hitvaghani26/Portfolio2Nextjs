@@ -17,7 +17,8 @@ so navigation, the mobile menu and motion controls remain above the animals.
 The renderer never cuts rectangular holes around text or controls.
 The fish canvas uses `filter: brightness(0.3)` with `mix-blend-mode: difference`.
 The dark blend source produces light-grey fish on white and keeps dark text
-readable at crossings.
+readable at crossings. The content wrapper paints an explicit white backdrop
+so empty spaces blend consistently instead of exposing a transparent backdrop.
 This is a visual treatment, not a guarantee of contrast for every image/color.
 
 The "Pause animations" / "Resume animations" control saves a device-local

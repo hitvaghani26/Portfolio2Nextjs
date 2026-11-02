@@ -1,8 +1,9 @@
 @import 'tailwindcss';
 
 body { background: #fff; isolation: isolate; }
-/* Keep navigation free to stack above the fish while page panels stay below. */
-.site-content { position: relative; }
+/* A painted backdrop keeps difference blending light even in empty space.
+   No stacking context: navigation can still sit above the fish. */
+.site-content { position: relative; background: #fff; }
 .content-surface { background-color: #fff; }
 
 .block-sharks {
