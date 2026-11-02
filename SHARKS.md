@@ -14,6 +14,10 @@ remains native. The canvas floats in front of page panels at z-index 30 and uses
 `pointer-events: none`. The content wrapper does not create a stacking context,
 so navigation, the mobile menu and motion controls remain above the animals.
 The renderer never cuts rectangular holes around text or controls.
+The fish canvas uses `filter: brightness(0.12) invert(1)` with
+`mix-blend-mode: difference`. A near-white blend source produces charcoal fish
+on white and light lettering at crossings rather than mid-grey overlaps.
+This is a visual treatment, not a guarantee of contrast for every image/color.
 
 The "Pause animations" / "Resume animations" control saves a device-local
 preference. It also disables Lenis smooth scrolling, project-card pinning and
