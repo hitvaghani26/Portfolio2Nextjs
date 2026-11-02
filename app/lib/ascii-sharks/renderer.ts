@@ -294,8 +294,8 @@ export class BlockRenderer {
       ctx.fillStyle = `rgb(${gray},${gray},${gray})`;
       ctx.fillRect((i % this.cols) * this.cw + gap / 2, Math.floor(i / this.cols) * this.ch + gap / 2, this.cw - gap, this.ch - gap);
     }
-    // The canvas lives behind native HTML. Content surfaces cover it naturally;
-    // there are no rectangular holes cut out of the animals.
+    // The canvas floats above page panels with pointer-events: none.
+    // Native links and controls receive all input; animals have no cutouts.
   }
   private sampleShark(px: number, py: number, L: number) {
     const { spine, arc } = this;

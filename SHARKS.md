@@ -10,9 +10,10 @@ retained in `app/lib/ascii-sharks/LICENSE.txt`.
 Four sharks and 48 small schooling fish use a transparent Canvas 2D renderer.
 Sharks are black/grey square cells, not ASCII characters. There are no water
 waves, trails, refraction, colored accents, or background grid. Portfolio HTML
-remains native. The canvas is behind the site's content stacking layer and uses
-`pointer-events: none`. White content surfaces naturally cover the animals;
-the renderer never cuts rectangular holes around text or controls.
+remains native. The canvas floats in front of page panels at z-index 30 and uses
+`pointer-events: none`. The content wrapper does not create a stacking context,
+so navigation, the mobile menu and motion controls remain above the animals.
+The renderer never cuts rectangular holes around text or controls.
 
 The "Pause animations" / "Resume animations" control saves a device-local
 preference. It also disables Lenis smooth scrolling, project-card pinning and
