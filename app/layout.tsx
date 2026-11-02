@@ -1,7 +1,7 @@
 
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import QuietPond from './components/QuietPond';
+import BlockSharks from './components/BlockSharks';
 
 export const metadata: Metadata = {
   title: "Hit Vaghani",
@@ -33,7 +33,7 @@ export default function RootLayout({
        
       >
         {children}
-        <QuietPond />
+        <BlockSharks />
       </body>
     </html>
   );
