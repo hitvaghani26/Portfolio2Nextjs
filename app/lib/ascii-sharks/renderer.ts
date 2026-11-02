@@ -5,7 +5,6 @@ import { SHARK_NODES, type Shark, type SharkKind, type World } from './world';
 
 const FLAG_BODY = 1, FLAG_EDGE = 2, FLAG_FIN = 3, FLAG_RIDGE = 4, FLAG_EYE = 5, FLAG_MARK = 6;
 const SUBSAMPLES = [0.25, 0.3, 0.75, 0.3, 0.25, 0.72, 0.75, 0.72];
-export type ClearZone = { left: number; top: number; right: number; bottom: number };
 /** Classic top-down half-width at s âˆˆ [0, 1] (snout â†’ tail), as a fraction of length. */
 function classicHalfWidth(s: number) {
   if (s < 0.13) return 0.09 * Math.pow(Math.sin(((s / 0.13) * Math.PI) / 2), 0.95);
@@ -263,7 +262,12 @@ export class BlockRenderer {
     this.sharkShadow = new Uint8Array(n);
   }
 
-  render(world: World, zones: ClearZone[]) {
+  clear() {
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.ctx.clearRect(0, 0, this.width, this.height);
+  }
+
+  render(world: World) {
     const ctx = this.ctx;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, this.width, this.height);
@@ -290,9 +294,8 @@ export class BlockRenderer {
       ctx.fillStyle = `rgb(${gray},${gray},${gray})`;
       ctx.fillRect((i % this.cols) * this.cw + gap / 2, Math.floor(i / this.cols) * this.ch + gap / 2, this.cw - gap, this.ch - gap);
     }
-    // Keep real HTML completely legible and clickable. Nothing is rasterized
-    // or hidden: clear decoration around text, controls and project media.
-    for (const z of zones) ctx.clearRect(z.left, z.top, z.right - z.left, z.bottom - z.top);
+    // The canvas lives behind native HTML. Content surfaces cover it naturally;
+    // there are no rectangular holes cut out of the animals.
   }
   private sampleShark(px: number, py: number, L: number) {
     const { spine, arc } = this;

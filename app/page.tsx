@@ -7,13 +7,16 @@ import Gsap from "./components/Gsap";
 import ContactMe from "./components/ContactMe";
 import Navbar from "./components/Navbar";
 import { ReactLenis } from 'lenis/react';
+import { useMotionPreference } from './lib/motion-preference';
 
 export default function Home() {
+  const { reduced } = useMotionPreference();
   return (
     <>
-      <ReactLenis root />
+      {!reduced && <ReactLenis root />}
+      <a href="#main-content" className="skip-content">Skip to content</a>
       <Navbar />
-      <main>
+      <main id="main-content" tabIndex={-1}>
       <HeroSection />
       <AboutSection />
       <Skill />

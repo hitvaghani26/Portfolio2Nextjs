@@ -16,7 +16,7 @@ export default function ShowcaseSection() {
 
   return (
     <section id="showcase" aria-labelledby="showcase-heading" className="mx-auto max-w-7xl px-6 py-20 md:px-12 md:py-28 lg:px-20">
-      <div className="mb-10 grid gap-6 lg:grid-cols-12 lg:items-end">
+      <div className="content-surface mb-10 grid gap-6 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-7">
           <p className="mb-5 font-retail text-xs text-gray-500">A few things in motion</p>
           <h2 id="showcase-heading" className="font-swear-display text-4xl leading-tight md:text-5xl lg:text-6xl">React &amp; GSAP.</h2>
@@ -31,7 +31,7 @@ export default function ShowcaseSection() {
           <span className="absolute bottom-5 left-5 font-retail text-xs md:bottom-8 md:left-8 md:text-sm">Watch film <span aria-hidden="true" className="ml-3">↗</span></span>
         </button>}
       </div>
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-6 font-retail text-xs text-gray-500"><p>Selected frontend work</p><a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3 text-black underline-offset-4 hover:underline">Watch on YouTube <span aria-hidden="true">↗</span></a></div>
+      <div className="content-surface mt-5 flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-6 font-retail text-xs text-gray-500"><p>Selected frontend work</p><a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3 text-black underline-offset-4 hover:underline">Watch on YouTube <span aria-hidden="true">↗</span></a></div>
     </section>
   );
 }

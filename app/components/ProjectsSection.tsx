@@ -7,13 +7,16 @@ import Image from 'next/image';
 import Link from 'next/link';
 import projectsData from '../data/projects';
 import ProjectVisual from './ProjectVisual';
+import { useMotionPreference } from '../lib/motion-preference';
 
 gsap.registerPlugin(ScrollTrigger);
 const ProjectsSection = () => {
+  const { reduced } = useMotionPreference();
   const container = useRef<HTMLDivElement>(null);
   useGSAP(
-    () => {
-      const projectCards = document.querySelectorAll('.project-card');
+    (_context, contextSafe) => {
+      if (reduced) return;
+      const projectCards = container.current!.querySelectorAll('.project-card');
 
       projectCards.forEach((card, index) => {
         if (index < projectCards.length - 1) {
@@ -32,7 +35,7 @@ const ProjectsSection = () => {
             trigger: projectCards[index + 1],
             start: 'top bottom',
             end: 'top top',
-            onUpdate: (self) => {
+            onUpdate: contextSafe!((self: ScrollTrigger) => {
               const progress = self.progress;
               const scale: number = 1 - progress * 0.1;
               const rotation = (index % 2 === 0 ? 5 : -5) * progress;
@@ -42,17 +45,17 @@ const ProjectsSection = () => {
                 rotation,
                 '--after-opacity': afterOpacity,
               });
-            },
+            }),
           });
         }
       });
     },
-    { scope: container }
+    { scope: container, dependencies: [reduced], revertOnUpdate: true }
   );
 
   return (
     <>
-      <div className="project-title-text-section my-2 sm:my-4 md:my-6 lg:my-8 xl:my-12" id='projects'>
+      <div className="content-surface project-title-text-section my-2 sm:my-4 md:my-6 lg:my-8 xl:my-12" id='projects'>
         <h2 className="project-title font-swear-display text-3xl md:text-5xl lg:text-6xl px-4 md:px-12 lg:px-20 text-center">Selected Work</h2>
         <p className="mx-auto mt-5 max-w-2xl px-6 text-center font-retail text-sm leading-relaxed text-gray-600 md:text-base">Healthcare platforms, backend improvements, and selected earlier work.</p>
       </div>

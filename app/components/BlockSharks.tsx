@@ -1,14 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 import { SharkEngine } from '../lib/ascii-sharks/engine';
+import { setReducedMotion, useMotionPreference } from '../lib/motion-preference';
 
 export default function BlockSharks() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<SharkEngine | null>(null);
-  const [paused, setPaused] = useState(false);
-  const pathname = usePathname();
+  const { reduced, systemReduced, ready } = useMotionPreference();
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -20,26 +19,32 @@ export default function BlockSharks() {
     return () => { engine.destroy(); engineRef.current = null; };
   }, []);
 
-  useEffect(() => { engineRef.current?.setEnabled(!paused); }, [paused]);
   useEffect(() => {
-    engineRef.current?.refreshContent();
-    const timer = window.setTimeout(() => engineRef.current?.refreshContent(), 350);
-    return () => window.clearTimeout(timer);
-  }, [pathname]);
+    document.documentElement.dataset.motion = reduced ? 'reduced' : 'full';
+    engineRef.current?.setEnabled(!reduced);
+  }, [reduced]);
 
   return (
     <div data-shark-layer>
-      <canvas ref={canvasRef} className="block-sharks" aria-hidden="true" />
+      <canvas ref={canvasRef} className="block-sharks" aria-hidden="true" data-motion={reduced ? 'reduced' : 'full'} />
       <button
         type="button"
         className="shark-toggle"
-        aria-label={paused ? 'Resume shark animation' : 'Pause shark animation'}
-        aria-pressed={paused}
-        onClick={() => setPaused(value => !value)}
+        aria-describedby="motion-description"
+        disabled={!ready || systemReduced}
+        onClick={() => setReducedMotion(!reduced)}
       >
-        <span aria-hidden="true">{paused ? '▷' : 'Ⅱ'}</span>
-        {paused ? 'Resume motion' : 'Pause motion'}
+        <span aria-hidden="true">{reduced ? '▷' : 'Ⅱ'}</span>
+        {systemReduced ? 'Animations paused' : reduced && ready ? 'Resume animations' : 'Pause animations'}
       </button>
+      <span id="motion-description" className="sr-only">
+        {systemReduced
+          ? 'Your device’s reduced-motion setting is enabled. Decorative animations and smooth scrolling are off.'
+          : 'Pauses decorative animations, smooth scrolling, and project-card movement. Your choice is saved on this device.'}
+      </span>
+      <span className="sr-only" role="status">
+        {ready ? reduced ? 'Animations paused. Reduced motion is on.' : 'Animations enabled.' : ''}
+      </span>
     </div>
   );
 }

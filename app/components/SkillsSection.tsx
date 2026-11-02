@@ -4,7 +4,7 @@ import { skills } from '../Date';
 export default function SkillsSection() {
   return (
     <section id="skills" aria-labelledby="skills-heading" className="border-y border-black/10">
-      <div className="mx-auto max-w-7xl px-6 py-20 md:px-12 md:py-28 lg:px-20">
+      <div className="content-surface mx-auto max-w-7xl px-6 py-20 md:px-12 md:py-28 lg:px-20">
         <div className="mb-12 grid gap-6 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <p className="mb-5 font-retail text-xs text-gray-500">What I work with</p>

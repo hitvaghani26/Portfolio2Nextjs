@@ -28,12 +28,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-       
-      >
-        {children}
+    <html lang="en" data-motion="reduced">
+      <body>
         <BlockSharks />
+        <div className="site-content">{children}</div>
       </body>
     </html>
   );

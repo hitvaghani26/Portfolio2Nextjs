@@ -1,7 +1,7 @@
 const AboutSection = () => {
   return (
     <section id="about" aria-labelledby="about-heading" className="mx-auto max-w-7xl px-6 py-20 md:px-12 md:py-28 lg:px-20">
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
+      <div className="content-surface grid gap-10 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
           <p className="mb-5 font-retail text-xs text-gray-500">A little about me</p>
           <h2 id="about-heading" className="font-swear-display text-4xl leading-tight md:text-5xl">

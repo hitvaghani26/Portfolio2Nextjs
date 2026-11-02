@@ -1,8 +1,10 @@
 "use client";
 import { useState, useEffect } from 'react';
 import { HiMenuAlt3, HiX } from 'react-icons/hi';
+import { useMotionPreference } from '../lib/motion-preference';
 
 const Navbar = () => {
+  const { reduced } = useMotionPreference();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -30,7 +32,7 @@ const Navbar = () => {
     setIsOpen(false);
     const element = document.querySelector(href);
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+      element.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' });
     }
   };
 

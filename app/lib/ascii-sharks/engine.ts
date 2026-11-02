@@ -1,8 +1,7 @@
-import { BlockRenderer, type ClearZone } from './renderer';
+import { BlockRenderer } from './renderer';
 import { World } from './world';
 
 const STEP = 1 / 60;
-const SELECTOR = 'h1, h2, h3, p, dt, dd, li, a, button, input, textarea, label, nav, img, video, .project-card, .project-visual';
 
 /** A transparent, pointer-pass-through decoration; no text capture or water. */
 export class SharkEngine {
@@ -12,20 +11,15 @@ export class SharkEngine {
   private last = 0;
   private accumulator = 0;
   private disposed = false;
-  private enabled = true;
+  private enabled = false;
   private reduced = matchMedia('(prefers-reduced-motion: reduce)');
   private resizeObserver: ResizeObserver;
-  private zones: ClearZone[] = [];
-  private elements: Element[] = [];
-  private dirty = true;
-  private measuredAt = 0;
   private width = 0;
   private height = 0;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.world = new World(undefined, 48);
     this.renderer = new BlockRenderer(canvas);
-    this.refreshContent();
     this.resizeObserver = new ResizeObserver(this.resize);
     this.resizeObserver.observe(canvas);
     this.reduced.addEventListener('change', this.schedule);
@@ -33,38 +27,10 @@ export class SharkEngine {
     window.addEventListener('pointermove', this.pointerMove, { passive: true });
     window.addEventListener('pointerout', this.pointerOut, { passive: true });
     window.addEventListener('blur', this.pointerLeave);
-    window.addEventListener('scroll', this.markDirty, { passive: true, capture: true });
     this.resize();
   }
 
   setEnabled(enabled: boolean) { this.enabled = enabled; this.schedule(); }
-
-  refreshContent = () => {
-    this.elements = Array.from(document.querySelectorAll(SELECTOR))
-      .filter(el => !el.closest('[data-shark-layer]'));
-    this.dirty = true;
-  };
-
-  private markDirty = () => {
-    this.dirty = true;
-    if (!this.enabled || this.reduced.matches) this.schedule();
-  };
-
-  private measure(now: number) {
-    if (!this.dirty && now - this.measuredAt < 220) return;
-    this.zones = [];
-    for (const el of this.elements) {
-      const box = el.getBoundingClientRect();
-      if (!box.width || !box.height || box.bottom < 0 || box.top > this.height) continue;
-      const style = getComputedStyle(el);
-      if (style.visibility === 'hidden' || Number(style.opacity) === 0) continue;
-      const pad = 12;
-      this.zones.push({ left: box.left - pad, right: box.right + pad, top: box.top - pad, bottom: box.bottom + pad });
-    }
-    this.world.obstacles = this.zones;
-    this.dirty = false;
-    this.measuredAt = now;
-  }
 
   private resize = () => {
     const box = this.canvas.getBoundingClientRect();
@@ -75,7 +41,6 @@ export class SharkEngine {
     this.world.resize(this.width, this.height, this.renderer.cellWidth, this.renderer.cellHeight);
     // Reseed on a real viewport resize so spine sizes and orbits fit mobile.
     this.world.seed();
-    this.refreshContent();
     this.schedule();
   };
 
@@ -84,14 +49,14 @@ export class SharkEngine {
     this.raf = 0;
     this.accumulator = 0;
     if (this.disposed || !this.width) return;
-    this.measure(performance.now());
-    this.renderer.render(this.world, this.zones);
     this.canvas.dataset.ready = 'true';
     this.canvas.dataset.running = String(this.enabled && !this.reduced.matches && !document.hidden);
     if (!this.enabled || this.reduced.matches || document.hidden) {
       this.pointerLeave();
+      this.renderer.clear();
       return;
     }
+    this.renderer.render(this.world);
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.frame);
   };
@@ -99,7 +64,6 @@ export class SharkEngine {
   private frame = (now: number) => {
     this.accumulator += Math.min(0.08, (now - this.last) / 1000);
     this.last = now;
-    this.measure(now);
     let steps = 0;
     while (this.accumulator >= STEP && steps < 4) {
       this.world.step(STEP);
@@ -109,7 +73,7 @@ export class SharkEngine {
     if (steps === 4) this.accumulator = 0;
     // The scene deliberately has no splashes, trails, or water lighting.
     this.world.events.length = 0;
-    this.renderer.render(this.world, this.zones);
+    this.renderer.render(this.world);
     this.raf = requestAnimationFrame(this.frame);
   };
 
@@ -130,6 +94,5 @@ export class SharkEngine {
     window.removeEventListener('pointermove', this.pointerMove);
     window.removeEventListener('pointerout', this.pointerOut);
     window.removeEventListener('blur', this.pointerLeave);
-    window.removeEventListener('scroll', this.markDirty, true);
   }
 }

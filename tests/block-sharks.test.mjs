@@ -47,7 +47,7 @@ test('four sharks retain finite, connected spines through hunting, obstacles and
   }
 });
 
-test('renderer paints only grayscale squares, clears text zones, and caps pixel density', () => {
+test('background renderer paints grayscale squares without cutting holes and caps pixel density', () => {
   globalThis.window = { devicePixelRatio: 3 };
   const squares = [], cleared = [];
   const ctx = {
@@ -62,7 +62,7 @@ test('renderer paints only grayscale squares, clears text zones, and caps pixel 
   renderer.resize(1280, 720);
   const world = new World(undefined, 48);
   world.resize(1280, 720, renderer.cellWidth, renderer.cellHeight);
-  renderer.render(world, [{ left: 200, top: 200, right: 800, bottom: 500 }]);
+  renderer.render(world);
   assert.equal(canvas.width, 1920);
   assert.ok(squares.length > 100);
   for (const square of squares) {
@@ -72,6 +72,98 @@ test('renderer paints only grayscale squares, clears text zones, and caps pixel 
     assert.equal(rgb[1], rgb[2]);
     assert.equal(rgb[2], rgb[3]);
   }
-  assert.deepEqual(cleared.at(-1), [200, 200, 600, 300]);
+  assert.deepEqual(cleared, [[0, 0, 1280, 720]]);
+  renderer.clear();
+  assert.deepEqual(cleared.at(-1), [0, 0, 1280, 720]);
   delete globalThis.window;
+});
+
+test('engine starts still, cancels all frames on pause/hidden tabs, and cleans up on destroy', () => {
+  const frames = new Map();
+  let nextId = 0;
+  const media = Object.assign(new EventTarget(), { matches: false });
+  globalThis.window = Object.assign(new EventTarget(), { devicePixelRatio: 1 });
+  globalThis.document = Object.assign(new EventTarget(), { hidden: false });
+  globalThis.matchMedia = () => media;
+  let disconnected = false;
+  globalThis.ResizeObserver = class {
+    observe() {}
+    disconnect() { disconnected = true; }
+  };
+  globalThis.requestAnimationFrame = callback => {
+    frames.set(++nextId, callback);
+    return nextId;
+  };
+  globalThis.cancelAnimationFrame = id => frames.delete(id);
+  const ctx = { setTransform() {}, clearRect() {}, fillRect() {} };
+  const canvas = {
+    dataset: {}, getContext: () => ctx,
+    getBoundingClientRect: () => ({ width: 1280, height: 720 }),
+  };
+  const { SharkEngine } = load('engine');
+  const engine = new SharkEngine(canvas);
+  assert.equal(canvas.dataset.running, 'false');
+  assert.equal(frames.size, 0);
+  engine.setEnabled(true);
+  assert.equal(canvas.dataset.running, 'true');
+  assert.equal(frames.size, 1);
+  engine.setEnabled(false);
+  assert.equal(canvas.dataset.running, 'false');
+  assert.equal(frames.size, 0);
+  engine.setEnabled(true);
+  document.hidden = true;
+  document.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(frames.size, 0);
+  document.hidden = false;
+  document.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(frames.size, 1);
+  media.matches = true;
+  media.dispatchEvent(new Event('change'));
+  assert.equal(canvas.dataset.running, 'false');
+  assert.equal(frames.size, 0);
+  engine.destroy();
+  assert.equal(disconnected, true);
+  media.matches = false;
+  media.dispatchEvent(new Event('change'));
+  assert.equal(frames.size, 0);
+  for (const key of ['window', 'document', 'matchMedia', 'ResizeObserver', 'requestAnimationFrame', 'cancelAnimationFrame']) delete globalThis[key];
+});
+
+test('motion preference defaults still on server, persists, respects device settings and works without storage', () => {
+  const media = Object.assign(new EventTarget(), { matches: false });
+  const values = new Map();
+  globalThis.window = Object.assign(new EventTarget(), { matchMedia: () => media });
+  globalThis.document = { documentElement: { dataset: {} } };
+  globalThis.localStorage = {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+  };
+  let serverState;
+  const source = readFileSync(new URL('../app/lib/motion-preference.ts', import.meta.url), 'utf8');
+  const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } });
+  const module = { exports: {} };
+  const react = { useSyncExternalStore(_subscribe, snapshot, serverSnapshot) { serverState = serverSnapshot(); return snapshot(); } };
+  new Function('require', 'module', 'exports', outputText)(() => react, module, module.exports);
+  const { useMotionPreference, setReducedMotion } = module.exports;
+  assert.equal(useMotionPreference().reduced, false);
+  assert.equal(serverState, 'pending');
+  setReducedMotion(true);
+  assert.equal(useMotionPreference().reduced, true);
+  assert.equal(values.get('portfolio-reduce-motion'), 'true');
+  assert.equal(document.documentElement.dataset.motion, 'reduced');
+  // A preference changed in another tab must override the session fallback.
+  values.set('portfolio-reduce-motion', 'false');
+  assert.equal(useMotionPreference().reduced, false);
+  media.matches = true;
+  assert.equal(useMotionPreference().systemReduced, true);
+  setReducedMotion(false);
+  assert.equal(useMotionPreference().reduced, true);
+  media.matches = false;
+  localStorage.getItem = () => { throw new Error('Storage disabled'); };
+  localStorage.setItem = () => { throw new Error('Storage disabled'); };
+  setReducedMotion(true);
+  assert.equal(useMotionPreference().reduced, true);
+  setReducedMotion(false);
+  assert.equal(useMotionPreference().reduced, false);
+  for (const key of ['window', 'document', 'localStorage']) delete globalThis[key];
 });

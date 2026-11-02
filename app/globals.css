@@ -1,9 +1,13 @@
 @import 'tailwindcss';
 
+body { background: #fff; isolation: isolate; }
+.site-content { position: relative; z-index: 1; }
+.content-surface { background-color: #fff; }
+
 .block-sharks {
   position: fixed;
   inset: 0;
-  z-index: 30;
+  z-index: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
@@ -12,11 +16,12 @@
   transition: opacity 400ms ease;
 }
 .block-sharks[data-ready='true'] { opacity: 1; }
+.block-sharks[data-motion='reduced'] { visibility: hidden; }
 .shark-toggle {
   position: fixed;
-  left: max(16px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
   bottom: max(16px, env(safe-area-inset-bottom));
-  z-index: 35;
+  z-index: 60;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -24,14 +29,40 @@
   padding: 8px 12px;
   border: 1px solid #e5e5e5;
   background: rgb(255 255 255 / 95%);
-  color: #555;
+  color: #333;
   font-family: var(--font-retail);
-  font-size: 10px;
+  font-size: 12px;
   cursor: pointer;
 }
 .shark-toggle:hover { color: #111; border-color: #999; }
+.shark-toggle:disabled { cursor: default; color: #555; }
+.skip-content {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 70;
+  padding: 12px 16px;
+  background: white;
+  color: #111;
+  transform: translateY(-200%);
+}
+.skip-content:focus { transform: translateY(0); }
+
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+html[data-motion='reduced'] .project-card { will-change: auto; }
 @media (prefers-reduced-motion: reduce) {
-  .block-sharks, .shark-toggle { display: none; transition: none; }
+  .block-sharks { display: none; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @theme {

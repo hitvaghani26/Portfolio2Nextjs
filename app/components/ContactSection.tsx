@@ -93,7 +93,7 @@ export default function ContactSection() {
   return (
     <>
       <section id="contact" aria-labelledby="contact-heading" className="border-t border-black/10">
-        <div className="mx-auto max-w-7xl px-6 py-20 md:px-12 md:py-28 lg:px-20">
+        <div className="content-surface mx-auto max-w-7xl px-6 py-20 md:px-12 md:py-28 lg:px-20">
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="flex flex-col py-3 lg:col-span-5 lg:py-5">
               <p className="mb-7 font-retail text-xs text-gray-500">Have something in mind?</p>
@@ -128,7 +128,7 @@ export default function ContactSection() {
           </div>
         </div>
       </section>
-      <footer className="border-t border-gray-200 px-6 py-7"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 font-retail text-xs text-gray-500 md:px-6 lg:px-14"><p>© {new Date().getFullYear()} Hit Vaghani</p><a href="#home" className="inline-flex items-center gap-3 transition-colors hover:text-black">Back to top <span aria-hidden="true">↑</span></a></div></footer>
+      <footer className="content-surface border-t border-gray-200 px-6 py-7"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 font-retail text-xs text-gray-500 md:px-6 lg:px-14"><p>© {new Date().getFullYear()} Hit Vaghani</p><a href="#home" className="inline-flex items-center gap-3 transition-colors hover:text-black">Back to top <span aria-hidden="true">↑</span></a></div></footer>
     </>
   );
 }
