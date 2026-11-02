@@ -7,16 +7,17 @@ The simulation and shark geometry are adapted from the local `ascii-sharks`
 repository (`stackedlol/ascii-sharks`, revision `a0074c1`). Its MIT license is
 retained in `app/lib/ascii-sharks/LICENSE.txt`.
 
-Four sharks and 48 small schooling fish use a transparent Canvas 2D renderer.
+Two smaller sharks use a transparent Canvas 2D renderer. Their relative sizes
+are 0.68 and 0.6; tiny schooling fish are disabled.
 Sharks are black/grey square cells, not ASCII characters. There are no water
 waves, trails, refraction, colored accents, or background grid. Portfolio HTML
 remains native. The canvas floats in front of page panels at z-index 30 and uses
 `pointer-events: none`. The content wrapper does not create a stacking context,
 so navigation, the mobile menu and motion controls remain above the animals.
 The renderer never cuts rectangular holes around text or controls.
-The fish canvas uses `filter: brightness(0.12) invert(1)` with
-`mix-blend-mode: difference`. A near-white blend source produces charcoal fish
-on white and light lettering at crossings rather than mid-grey overlaps.
+The fish canvas uses `filter: brightness(0.3)` with `mix-blend-mode: difference`.
+The dark blend source produces light-grey fish on white and keeps dark text
+readable at crossings.
 This is a visual treatment, not a guarantee of contrast for every image/color.
 
 The "Pause animations" / "Resume animations" control saves a device-local

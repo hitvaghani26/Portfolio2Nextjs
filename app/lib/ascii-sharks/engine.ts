@@ -18,7 +18,7 @@ export class SharkEngine {
   private height = 0;
 
   constructor(private canvas: HTMLCanvasElement) {
-    this.world = new World(undefined, 48);
+    this.world = new World(undefined, 0);
     this.renderer = new BlockRenderer(canvas);
     this.resizeObserver = new ResizeObserver(this.resize);
     this.resizeObserver.observe(canvas);

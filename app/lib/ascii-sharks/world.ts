@@ -24,12 +24,10 @@ export type SharkKind = "classic" | "hammerhead" | "zebra" | "tiger" | "greatham
 /** Which sharks to put in the water; size is relative to the biggest. */
 export type SharkSpec = { kind: SharkKind; size: number };
 
-// The landing hero: four of the same shark at different depths.
+// Two small wandering silhouettes keep the portfolio quiet.
 const DEFAULT_SHARKS: SharkSpec[] = [
-  { kind: "classic", size: 1 },
-  { kind: "classic", size: 0.7 },
-  { kind: "classic", size: 0.84 },
-  { kind: "classic", size: 0.77 },
+  { kind: "classic", size: 0.68 },
+  { kind: "classic", size: 0.6 },
 ];
 
 export interface Fish {

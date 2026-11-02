@@ -21,8 +21,8 @@ function load(name) {
 const { World } = load('world');
 const { BlockRenderer } = load('renderer');
 
-test('four sharks retain finite, connected spines through hunting, obstacles and mobile resize', () => {
-  const world = new World(undefined, 48);
+test('two small sharks retain connected spines without spawning extra fish on desktop and mobile', () => {
+  const world = new World(undefined, 0);
   for (const [width, height] of [[1280, 720], [390, 844]]) {
     world.resize(width, height, 7, 7);
     world.seed();
@@ -31,8 +31,8 @@ test('four sharks retain finite, connected spines through hunting, obstacles and
     for (let step = 0; step < 1800; step++) {
       world.step(1 / 60);
       world.events.length = 0;
-      assert.equal(world.sharks.length, 4);
-      assert.equal(world.fish.length, 48);
+      assert.equal(world.sharks.length, 2);
+      assert.equal(world.fish.length, 0);
       for (const shark of world.sharks) {
         assert.ok(Number.isFinite(shark.heading + shark.speed));
         for (let i = 0; i < shark.nodes.length; i += 2) {
