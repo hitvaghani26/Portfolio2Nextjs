@@ -12,10 +12,12 @@ export default function ProjectScroll({ children }: { children: ReactNode }) {
   const { reduced } = useMotionPreference();
   const container = useRef<HTMLDivElement>(null);
   useGSAP(
-    (_context, contextSafe) => {
+    () => {
       if (reduced) return;
       const media = gsap.matchMedia();
-      media.add('(min-width: 1024px)', () => {
+      // Scroll callbacks must stay in this media context. Entering the parent
+      // useGSAP context during media setup creates a cycle that breaks cleanup.
+      media.add('(min-width: 1024px)', (_mediaContext, contextSafe) => {
       const projectCards = container.current!.querySelectorAll<HTMLElement>('.project-card');
       // A tall card scrolls through its full content before its bottom is pinned.
       const pinStart = (card: HTMLElement) => card.offsetHeight > window.innerHeight ? 'bottom bottom' : 'top top';
@@ -49,7 +51,7 @@ export default function ProjectScroll({ children }: { children: ReactNode }) {
                 rotation,
                 '--after-opacity': afterOpacity,
               });
-            }),
+            }) as (self: ScrollTrigger) => void,
           });
         }
       });
