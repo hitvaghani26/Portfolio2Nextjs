@@ -15,12 +15,15 @@ export default function MotionToggle() {
       <button
         type="button"
         className="shark-toggle"
+        aria-label={systemReduced ? 'Motion paused by your device settings' : reduced && ready ? 'Resume motion' : 'Pause motion'}
         aria-describedby="motion-description"
         disabled={!ready || systemReduced}
         onClick={() => setReducedMotion(!reduced)}
       >
-        <span aria-hidden="true">{reduced ? '▷' : 'Ⅱ'}</span>
-        {systemReduced ? 'Animations paused' : reduced && ready ? 'Resume animations' : 'Pause animations'}
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          {reduced && ready ? <path d="m9 5 11 7-11 7V5Z" /> : <><path d="M9 5v14" /><path d="M15 5v14" /></>}
+        </svg>
+        <span>{systemReduced ? 'Motion paused' : reduced && ready ? 'Resume motion' : 'Pause motion'}</span>
       </button>
       <span id="motion-description" className="sr-only">
         {systemReduced
