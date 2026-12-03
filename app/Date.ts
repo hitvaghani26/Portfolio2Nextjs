@@ -33,7 +33,7 @@ export const skills : SkillCategory[] = [
   {
     skillTitle: 'Frontend',
     description: 'Customer websites, admin panels, and React Native screens.',
-    relatedProject: '/projects/healthcare-booking-and-results',
+    relatedProject: '/projects/healthcare-and-wellness#booking-and-results',
     relatedLabel: 'Booking & results',
     skills: [
       ['HTML5', HTML5, 'https://developer.mozilla.org/en-US/docs/Web/HTML'],
@@ -54,7 +54,7 @@ export const skills : SkillCategory[] = [
   {
     skillTitle: 'Backend',
     description: 'APIs for appointments, orders, test results, and partner systems.',
-    relatedProject: '/projects/healthcare-partner-integration',
+    relatedProject: '/projects/healthcare-and-wellness#partner-integration',
     relatedLabel: 'Partner integration',
     skills: [
       ['Node.js', Nodejs, 'https://nodejs.org/'],
@@ -68,7 +68,7 @@ export const skills : SkillCategory[] = [
   {
     skillTitle: 'Data',
     description: 'PostgreSQL and MongoDB models, query performance, and reliable updates.',
-    relatedProject: '/projects/backend-order-performance',
+    relatedProject: '/projects/healthcare-and-wellness#order-performance',
     relatedLabel: 'Order query improvements',
     skills: [
       ['PostgreSQL', null, 'https://www.postgresql.org/'],

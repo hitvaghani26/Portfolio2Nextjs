@@ -14,6 +14,8 @@ export class SharkEngine {
   private enabled = false;
   private reduced = matchMedia('(prefers-reduced-motion: reduce)');
   private resizeObserver: ResizeObserver;
+  private intersectionObserver: IntersectionObserver | null;
+  private inView = typeof IntersectionObserver === 'undefined';
   private width = 0;
   private height = 0;
 
@@ -22,15 +24,27 @@ export class SharkEngine {
     this.renderer = new BlockRenderer(canvas);
     this.resizeObserver = new ResizeObserver(this.resize);
     this.resizeObserver.observe(canvas);
+    this.intersectionObserver = typeof IntersectionObserver === 'undefined'
+      ? null
+      : new IntersectionObserver(this.intersectionChanged);
+    this.intersectionObserver?.observe(canvas);
     this.reduced.addEventListener('change', this.schedule);
     document.addEventListener('visibilitychange', this.schedule);
     window.addEventListener('pointermove', this.pointerMove, { passive: true });
     window.addEventListener('pointerout', this.pointerOut, { passive: true });
     window.addEventListener('blur', this.pointerLeave);
+    window.addEventListener('scroll', this.pointerLeave, { passive: true });
     this.resize();
   }
 
   setEnabled(enabled: boolean) { this.enabled = enabled; this.schedule(); }
+
+  private intersectionChanged = (entries: IntersectionObserverEntry[]) => {
+    const entry = entries[0];
+    if (!entry || entry.isIntersecting === this.inView) return;
+    this.inView = entry.isIntersecting;
+    this.schedule();
+  };
 
   private resize = () => {
     const box = this.canvas.getBoundingClientRect();
@@ -39,7 +53,7 @@ export class SharkEngine {
     this.height = box.height;
     this.renderer.resize(this.width, this.height);
     this.world.resize(this.width, this.height, this.renderer.cellWidth, this.renderer.cellHeight);
-    // Reseed on a real viewport resize so spine sizes and orbits fit mobile.
+    // Fit the hero's actual size, including mobile and enlarged text.
     this.world.seed();
     this.schedule();
   };
@@ -50,8 +64,9 @@ export class SharkEngine {
     this.accumulator = 0;
     if (this.disposed || !this.width) return;
     this.canvas.dataset.ready = 'true';
-    this.canvas.dataset.running = String(this.enabled && !this.reduced.matches && !document.hidden);
-    if (!this.enabled || this.reduced.matches || document.hidden) {
+    const running = this.enabled && this.inView && !this.reduced.matches && !document.hidden;
+    this.canvas.dataset.running = String(running);
+    if (!running) {
       this.pointerLeave();
       this.renderer.clear();
       return;
@@ -78,9 +93,13 @@ export class SharkEngine {
   };
 
   private pointerMove = (event: PointerEvent) => {
-    this.world.pointer.x = event.clientX;
-    this.world.pointer.y = event.clientY;
-    this.world.pointer.active = this.enabled && !this.reduced.matches && event.pointerType !== 'touch';
+    const box = this.canvas.getBoundingClientRect();
+    const x = event.clientX - box.left;
+    const y = event.clientY - box.top;
+    this.world.pointer.x = x;
+    this.world.pointer.y = y;
+    const inside = x >= 0 && x < box.width && y >= 0 && y < box.height;
+    this.world.pointer.active = this.enabled && this.inView && !this.reduced.matches && !document.hidden && inside && event.pointerType !== 'touch';
   };
   private pointerLeave = () => { this.world.pointer.active = false; };
   private pointerOut = (event: PointerEvent) => { if (!event.relatedTarget) this.pointerLeave(); };
@@ -89,10 +108,12 @@ export class SharkEngine {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
     this.resizeObserver.disconnect();
+    this.intersectionObserver?.disconnect();
     this.reduced.removeEventListener('change', this.schedule);
     document.removeEventListener('visibilitychange', this.schedule);
     window.removeEventListener('pointermove', this.pointerMove);
     window.removeEventListener('pointerout', this.pointerOut);
     window.removeEventListener('blur', this.pointerLeave);
+    window.removeEventListener('scroll', this.pointerLeave);
   }
 }

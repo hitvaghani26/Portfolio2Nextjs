@@ -78,7 +78,7 @@ test('background renderer paints grayscale squares without cutting holes and cap
   delete globalThis.window;
 });
 
-test('engine starts still, cancels all frames on pause/hidden tabs, and cleans up on destroy', () => {
+test('engine stays inside hero coordinates, pauses offscreen and respects motion settings', () => {
   const frames = new Map();
   let nextId = 0;
   const media = Object.assign(new EventTarget(), { matches: false });
@@ -86,9 +86,16 @@ test('engine starts still, cancels all frames on pause/hidden tabs, and cleans u
   globalThis.document = Object.assign(new EventTarget(), { hidden: false });
   globalThis.matchMedia = () => media;
   let disconnected = false;
+  let intersectionDisconnected = false;
+  let intersectionChanged;
   globalThis.ResizeObserver = class {
     observe() {}
     disconnect() { disconnected = true; }
+  };
+  globalThis.IntersectionObserver = class {
+    constructor(callback) { intersectionChanged = callback; }
+    observe() {}
+    disconnect() { intersectionDisconnected = true; }
   };
   globalThis.requestAnimationFrame = callback => {
     frames.set(++nextId, callback);
@@ -96,16 +103,39 @@ test('engine starts still, cancels all frames on pause/hidden tabs, and cleans u
   };
   globalThis.cancelAnimationFrame = id => frames.delete(id);
   const ctx = { setTransform() {}, clearRect() {}, fillRect() {} };
+  const bounds = { width: 1280, height: 720, left: 120, top: 80 };
   const canvas = {
     dataset: {}, getContext: () => ctx,
-    getBoundingClientRect: () => ({ width: 1280, height: 720 }),
+    getBoundingClientRect: () => bounds,
   };
   const { SharkEngine } = load('engine');
   const engine = new SharkEngine(canvas);
   assert.equal(canvas.dataset.running, 'false');
   assert.equal(frames.size, 0);
   engine.setEnabled(true);
+  assert.equal(canvas.dataset.running, 'false');
+  assert.equal(frames.size, 0);
+  intersectionChanged([{ isIntersecting: true }]);
   assert.equal(canvas.dataset.running, 'true');
+  assert.equal(frames.size, 1);
+  const movePointer = (clientX, clientY, pointerType = 'mouse') => window.dispatchEvent(Object.assign(new Event('pointermove'), { clientX, clientY, pointerType }));
+  movePointer(150, 100);
+  assert.deepEqual(engine.world.pointer, { x: 30, y: 20, active: true });
+  movePointer(150, 900);
+  assert.equal(engine.world.pointer.active, false);
+  movePointer(150, 100, 'touch');
+  assert.equal(engine.world.pointer.active, false);
+  bounds.top = -200;
+  movePointer(150, 100);
+  assert.deepEqual(engine.world.pointer, { x: 30, y: 300, active: true });
+  window.dispatchEvent(new Event('scroll'));
+  assert.equal(engine.world.pointer.active, false);
+  intersectionChanged([{ isIntersecting: false }]);
+  assert.equal(canvas.dataset.running, 'false');
+  assert.equal(frames.size, 0);
+  movePointer(150, 100);
+  assert.equal(engine.world.pointer.active, false);
+  intersectionChanged([{ isIntersecting: true }]);
   assert.equal(frames.size, 1);
   engine.setEnabled(false);
   assert.equal(canvas.dataset.running, 'false');
@@ -123,10 +153,11 @@ test('engine starts still, cancels all frames on pause/hidden tabs, and cleans u
   assert.equal(frames.size, 0);
   engine.destroy();
   assert.equal(disconnected, true);
+  assert.equal(intersectionDisconnected, true);
   media.matches = false;
   media.dispatchEvent(new Event('change'));
   assert.equal(frames.size, 0);
-  for (const key of ['window', 'document', 'matchMedia', 'ResizeObserver', 'requestAnimationFrame', 'cancelAnimationFrame']) delete globalThis[key];
+  for (const key of ['window', 'document', 'matchMedia', 'ResizeObserver', 'IntersectionObserver', 'requestAnimationFrame', 'cancelAnimationFrame']) delete globalThis[key];
 });
 
 test('motion preference defaults still on server, persists, respects device settings and works without storage', () => {

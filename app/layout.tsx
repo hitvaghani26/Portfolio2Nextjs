@@ -1,7 +1,8 @@
 
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import BlockSharks from './components/BlockSharks';
+import MotionToggle from './components/MotionToggle';
+import { bodyFont } from './fonts';
 
 export const metadata: Metadata = {
   title: "Hit Vaghani",
@@ -28,9 +29,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-motion="reduced">
+    <html lang="en" className={bodyFont.variable} data-motion="reduced">
       <body>
-        <BlockSharks />
+        <MotionToggle />
         <div className="site-content">{children}</div>
       </body>
     </html>
