@@ -31,13 +31,17 @@ idempotency key, so an uncertain network response does not create duplicate emai
   fifteen-second email-provider timeout. Credentials and provider error bodies
   are never included in client responses.
 
-The application limits are in memory: they reset on restarts and are not shared
-across server instances. Vercel sanitizes `x-forwarded-for`; another reverse proxy
-can cause multiple visitors to share an observed IP. Enforce the visitor-level
-limit at Cloudflare as well. Browser cooldowns are usability features, and these
-application checks do not replace network-level DDoS protection.
+The application limits use a bounded in-memory map; no database or extra
+environment variables are required. They reset on restarts and are not shared
+across server instances. Vercel sanitizes forwarded IP headers; a self-hosted
+deployment must also overwrite those headers in its trusted reverse proxy.
+Equivalent IPv6 spellings share a bucket, and missing/invalid addresses share a
+fallback bucket. Another reverse proxy can cause multiple visitors to share an
+observed IP. Browser cooldowns are usability features, and application checks do
+not replace network-level DDoS protection.
 
-In Cloudflare, ensure the **website's** DNS records are proxied, then open
+For optional protection before requests reach the server, use your existing
+Cloudflare account. Ensure the **website's** DNS records are proxied, then open
 **Security → Security rules → Create rule → Rate limiting rules**. A rule compatible
 with the Free plan is:
 

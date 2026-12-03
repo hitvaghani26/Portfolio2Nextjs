@@ -1,5 +1,6 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
+import { isIP } from 'node:net';
 import { Resend } from 'resend';
 import { contactMessageEmail } from '../../emails/contact-message';
 import { isEmailAddress, validateContact } from '../../lib/contact';
@@ -20,8 +21,14 @@ function json(body: object, status = 200, headers: Record<string, string> = {}) 
 function retryAfter(request: Request) {
   const now = Date.now();
   for (const [key, entry] of attempts) if (entry.resetAt <= now) attempts.delete(key);
-  // Vercel overwrites x-forwarded-for. Do not trust a client-supplied IP field.
-  const ip = (request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown').slice(0, 128);
+  // These headers must be overwritten by the hosting proxy (as on Vercel).
+  // Never trust body fields or cf-connecting-ip on a publicly reachable origin.
+  const forwarded = request.headers.get('x-vercel-forwarded-for') || request.headers.get('x-forwarded-for');
+  const address = forwarded?.split(',')[0].trim() || '';
+  const version = address.includes('%') ? 0 : isIP(address);
+  // Equivalent IPv6 spellings share a bucket; invalid/missing IPs share a
+  // conservative fallback rather than creating unlimited in-memory entries.
+  const ip = version === 6 ? new URL(`http://[${address}]`).hostname : version === 4 ? address : 'unknown';
   const key = createHash('sha256').update(ip).digest('hex');
   const entry = attempts.get(key);
   if (!entry) {
@@ -76,7 +83,17 @@ async function readBody(request: Request): Promise<{ input?: unknown; status?: n
 
 export async function POST(request: Request) {
   const origin = request.headers.get('origin');
-  if ((origin && origin !== new URL(request.url).origin) || request.headers.get('sec-fetch-site') === 'cross-site') {
+  let sameOrigin = true;
+  if (origin) {
+    try {
+      const source = new URL(origin);
+      // Next.js can use an internal hostname in request.url behind a proxy.
+      // Host is the public target the browser addressed, including its port.
+      const host = (request.headers.get('host') || new URL(request.url).host).toLowerCase();
+      sameOrigin = (source.protocol === 'https:' || source.protocol === 'http:') && source.host === host;
+    } catch { sameOrigin = false; }
+  }
+  if (!sameOrigin || request.headers.get('sec-fetch-site') === 'cross-site') {
     return json({ error: 'Please send your message from the contact form on this website.' }, 403);
   }
   if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {

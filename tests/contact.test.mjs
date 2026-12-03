@@ -110,6 +110,22 @@ test('honeypot submissions are discarded without sending email', async () => {
   assert.equal(h.deliveries.length, 0);
 });
 
+test('origin checks use the public Host behind a reverse proxy', async () => {
+  const h = harness();
+  const sameHost = new Request('http://localhost:3112/api/contact', {
+    method: 'POST', headers: { host: '127.0.0.1:3112', origin: 'http://127.0.0.1:3112', 'content-type': 'application/json' },
+    body: JSON.stringify({ website: 'bot-trap-test' }),
+  });
+  assert.equal((await h.POST(sameHost)).status, 200);
+  const wrongHost = new Request('http://internal:3000/api/contact', {
+    method: 'POST', headers: { host: 'hitvaghani.dev', origin: 'http://internal:3000', 'content-type': 'application/json' },
+    body: JSON.stringify(valid),
+  });
+  assert.equal((await h.POST(wrongHost)).status, 403);
+  assert.equal((await h.POST(request(valid, { origin: 'null' }))).status, 403);
+  assert.equal(h.deliveries.length, 0);
+});
+
 test('limits each IP to one attempt per 30 seconds and five attempts per ten minutes', async () => {
   const h = harness();
   assert.equal((await h.POST(request())).status, 200);
@@ -132,6 +148,37 @@ test('IP limits are independent and request-body IP spoofing does not bypass the
   assert.equal((await h.POST(request())).status, 200);
   assert.equal((await h.POST(request({ ...valid, ip: '203.0.113.2' }))).status, 429);
   assert.equal((await h.POST(request(valid, { 'x-forwarded-for': '203.0.113.2' }))).status, 200);
+});
+
+test('simultaneous requests from one IP cannot race past the cooldown', async () => {
+  const h = harness();
+  const responses = await Promise.all(Array.from({ length: 20 }, () => h.POST(request())));
+  assert.equal(responses.filter(response => response.status === 200).length, 1);
+  assert.equal(responses.filter(response => response.status === 429).length, 19);
+  assert.equal(h.deliveries.length, 1);
+});
+
+test('equivalent IPv6 addresses use the same rate-limit bucket', async () => {
+  const h = harness();
+  assert.equal((await h.POST(request(valid, { 'x-forwarded-for': '2001:db8::1' }))).status, 200);
+  assert.equal((await h.POST(request(valid, { 'x-forwarded-for': '2001:0DB8:0000:0000:0000:0000:0000:0001' }))).status, 429);
+  assert.equal(h.deliveries.length, 1);
+});
+
+test('the hosting proxy IP takes precedence over other forwarded addresses', async () => {
+  const h = harness();
+  assert.equal((await h.POST(request(valid, { 'x-vercel-forwarded-for': '203.0.113.10', 'x-forwarded-for': '203.0.113.1' }))).status, 200);
+  assert.equal((await h.POST(request(valid, { 'x-vercel-forwarded-for': '203.0.113.10', 'x-forwarded-for': '203.0.113.2' }))).status, 429);
+  assert.equal(h.deliveries.length, 1);
+});
+
+test('invalid or missing IP values cannot create unlimited independent buckets', async () => {
+  const h = harness();
+  assert.equal((await h.POST(request(valid, { 'x-forwarded-for': '' }))).status, 200);
+  assert.equal((await h.POST(request(valid, { 'x-forwarded-for': 'invalid-ip-one' }))).status, 429);
+  assert.equal((await h.POST(request(valid, { 'x-forwarded-for': 'invalid-ip-two' }))).status, 429);
+  assert.equal((await h.POST(request(valid, { 'x-forwarded-for': 'fe80::1%eth0' }))).status, 429);
+  assert.equal(h.deliveries.length, 1);
 });
 
 test('limits provider calls across different IPs to twenty per hour per instance', async () => {

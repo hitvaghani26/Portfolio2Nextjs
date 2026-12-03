@@ -15,7 +15,7 @@ export default function MotionToggle() {
       <button
         type="button"
         className="shark-toggle"
-        aria-label={systemReduced ? 'Animations paused by your device settings' : reduced && ready ? 'Resume animations' : 'Pause animations'}
+        aria-label={systemReduced ? 'Motion paused by your device settings' : reduced && ready ? 'Resume motion' : 'Pause motion'}
         aria-describedby="motion-description"
         disabled={!ready || systemReduced}
         onClick={() => setReducedMotion(!reduced)}
